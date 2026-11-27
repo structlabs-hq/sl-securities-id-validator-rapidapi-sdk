@@ -1,0 +1,125 @@
+{
+  "name": "Securities Identifier Validation API - client examples",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-560, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://securities-identifier-validation-api.p.rapidapi.com/v1/types",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "securities-identifier-validation-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "c1000000-0000-4000-8000-000000000002",
+      "name": "Identifier types",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-340, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://securities-identifier-validation-api.p.rapidapi.com/v1/types/isin",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "securities-identifier-validation-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "c1000000-0000-4000-8000-000000000003",
+      "name": "ISIN rules",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://securities-identifier-validation-api.p.rapidapi.com/v1/identifier/validate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "securities-identifier-validation-api.p.rapidapi.com"
+            },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"identifier\": \"US0378331005\"\n}",
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "c1000000-0000-4000-8000-000000000004",
+      "name": "Validate ISIN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://securities-identifier-validation-api.p.rapidapi.com/v1/identifier/parse",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "securities-identifier-validation-api.p.rapidapi.com"
+            },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"items\": [\n    { \"id\": \"p1\", \"identifier\": \"XS1557912587\" }\n  ]\n}",
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "c1000000-0000-4000-8000-000000000005",
+      "name": "Parse ISIN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 300]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Identifier types", "type": "main", "index": 0 }]]
+    },
+    "Identifier types": {
+      "main": [[{ "node": "ISIN rules", "type": "main", "index": 0 }]]
+    },
+    "ISIN rules": {
+      "main": [[{ "node": "Validate ISIN", "type": "main", "index": 0 }]]
+    },
+    "Validate ISIN": {
+      "main": [[{ "node": "Parse ISIN", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
